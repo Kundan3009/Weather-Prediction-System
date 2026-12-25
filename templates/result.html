@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Weather Prediction Result</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <header class="result-header">
+        <h1>Weather Prediction System</h1>
+        <p class="subtitle">Machine Learning Prediction Result</p>
+    </header>
+
+    <div class="result-card">
+
+        <div class="result-icon">🌡️</div>
+
+        <h2>Predicted Temperature</h2>
+
+        <p class="prediction-value">
+            {{ prediction }} °C
+        </p>
+
+        <p class="result-description">
+            Temperature predicted by our Machine Learning model.
+        </p>
+
+        <div class="result-info">
+            <p>Prediction Status: Successful</p>
+            <p>Model: Random Forest Regressor</p>
+        </div>
+
+        <a href="/" class="back-button">
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+    <footer class="result-footer">
+        Weather Prediction System | BCA Data Science Project
+    </footer>
+
+</div>
+
+</body>
+</html>
+

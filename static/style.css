@@ -1,0 +1,724 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #eef2ff;
+    color: #1e293b;
+    padding: 30px;
+}
+
+.container {
+    max-width: 1150px;
+    margin: auto;
+}
+
+h1 {
+    font-size: 36px;
+    margin-bottom: 8px;
+    color: #1e293b;
+}
+
+.subtitle {
+    color: #64748b;
+    margin-bottom: 30px;
+}
+
+h2 {
+    margin: 28px 0 18px;
+    font-size: 24px;
+}
+
+form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+input {
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 15px;
+    flex: 1;
+    min-width: 180px;
+}
+
+button {
+    padding: 14px 24px;
+    border: none;
+    border-radius: 9px;
+    background: #2563eb;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+}
+
+.card h3 {
+    color: #64748b;
+    margin-bottom: 15px;
+    font-size: 16px;
+}
+
+.card p {
+    color: #2563eb;
+    font-size: 27px;
+    font-weight: bold;
+}
+
+/* Current Weather */
+
+.current-condition {
+    background: white;
+    padding: 25px;
+    margin: 20px 0;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+}
+
+.current-icon {
+    font-size: 65px;
+    margin-bottom: 10px;
+}
+
+.current-condition h3 {
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.current-condition p {
+    color: #64748b;
+}
+
+/* Five Day Forecast */
+
+.forecast-container {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 15px;
+}
+
+.forecast-card {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+}
+
+.forecast-card h3 {
+    font-size: 15px;
+    margin-bottom: 15px;
+    color: #1e293b;
+}
+
+.forecast-card p {
+    margin: 10px 0;
+    font-size: 14px;
+}
+
+.forecast-icon {
+    font-size: 40px;
+    margin: 12px 0;
+}
+
+.condition {
+    color: #2563eb;
+    font-weight: bold;
+}
+
+.error {
+    color: #dc2626;
+    margin: 15px 0;
+}
+
+hr {
+    margin: 35px 0;
+    border: none;
+    border-top: 1px solid #cbd5e1;
+}
+
+/* ML Prediction Result Page */
+
+.result-header {
+    margin-bottom: 30px;
+}
+
+.result-card {
+    background: white;
+    max-width: 650px;
+    margin: 40px auto;
+    padding: 45px 30px;
+    text-align: center;
+    border-radius: 18px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+}
+
+.result-icon {
+    font-size: 55px;
+    margin-bottom: 15px;
+}
+
+.result-card h2 {
+    margin: 15px 0;
+}
+
+.prediction-value {
+    font-size: 48px;
+    font-weight: bold;
+    color: #2563eb;
+    margin: 20px 0;
+}
+
+.result-description {
+    color: #64748b;
+    margin-bottom: 25px;
+}
+
+.result-info {
+    background: #eef2ff;
+    padding: 18px;
+    border-radius: 10px;
+    margin: 25px 0;
+    line-height: 2;
+}
+
+.back-button {
+    display: inline-block;
+    background: #2563eb;
+    color: white;
+    padding: 13px 25px;
+    border-radius: 9px;
+    text-decoration: none;
+    margin-top: 10px;
+}
+
+.back-button:hover {
+    background: #1d4ed8;
+}
+
+.result-footer {
+    text-align: center;
+    margin-top: 35px;
+    color: #64748b;
+}
+
+/* Responsive Design */
+
+@media (max-width: 900px) {
+    .dashboard {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .forecast-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 550px) {
+    body {
+        padding: 15px;
+    }
+
+    .dashboard,
+    .forecast-container {
+        grid-template-columns: 1fr;
+    }
+
+    h1 {
+        font-size: 27px;
+    }
+}
+
+/* Temperature Graph */
+
+.chart-container {
+    background: white;
+    padding: 25px;
+    margin: 20px 0;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+}
+
+.temperature-chart {
+    display: block;
+    width: 100%;
+    max-width: 900px;
+    height: auto;
+    margin: auto;
+}
+
+/* Dynamic Weather Background */
+
+body.default {
+    background: #eef2ff;
+    transition: background 0.5s ease;
+}
+
+body.sunny {
+    background: linear-gradient(135deg, #fff1b8, #ffd89b, #f6b8a8);
+    transition: background 0.5s ease;
+}
+
+body.cloudy {
+    background: linear-gradient(135deg, #dce6f1, #b8c6db, #e2e8f0);
+    transition: background 0.5s ease;
+}
+
+body.rainy {
+    background: linear-gradient(135deg, #536976, #7f9cae, #bdc3c7);
+    transition: background 0.5s ease;
+}
+
+
+/* ===== PROFESSIONAL DASHBOARD UPGRADE ===== */
+
+.container {
+    max-width: 1150px;
+    margin: 40px auto;
+    padding: 30px;
+}
+
+h1 {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.subtitle {
+    font-size: 16px;
+    margin-bottom: 30px;
+    color: #64748b;
+}
+
+h2 {
+    margin-top: 30px;
+    margin-bottom: 20px;
+    font-size: 23px;
+    color: #1e293b;
+}
+
+/* Search form */
+
+form {
+    gap: 12px;
+}
+
+input,
+select {
+    border: 1px solid #dbe2ea;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 15px;
+    outline: none;
+    transition: 0.3s;
+}
+
+input:focus,
+select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+button {
+    border-radius: 10px;
+    padding: 14px 22px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(37, 99, 235, 0.2);
+}
+
+/* Weather condition panel */
+
+.current-condition {
+    border-radius: 20px;
+    padding: 35px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.07);
+}
+
+/* Dashboard cards */
+
+.card {
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 18px;
+    padding: 25px;
+    transition: 0.3s;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+}
+
+.card h3 {
+    color: #64748b;
+    font-size: 15px;
+}
+
+.card p {
+    font-size: 25px;
+    font-weight: 800;
+    color: #2563eb;
+}
+
+/* Forecast cards */
+
+.forecast-card {
+    border-radius: 18px;
+    padding: 22px;
+    transition: 0.3s;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.05);
+}
+
+.forecast-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+/* Temperature graph */
+
+.chart-container {
+    background: white;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+}
+
+.temperature-chart {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+}
+
+/* Footer */
+
+footer {
+    text-align: center;
+    margin-top: 45px;
+    padding: 20px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 768px) {
+
+    .container {
+        margin: 15px;
+        padding: 18px;
+    }
+
+    h1 {
+        font-size: 27px;
+    }
+
+    form {
+        display: flex;
+        flex-direction: column;
+    }
+
+    input,
+    select,
+    button {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .dashboard {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .forecast-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 450px) {
+
+    .dashboard,
+    .forecast-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =================================
+   WEATHER BASE ANIMATION
+================================= */
+
+body {
+    position: relative;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.container {
+    position: relative;
+    z-index: 2;
+}
+
+/* Common animation layer */
+
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* =================================
+   SUNNY WEATHER
+================================= */
+
+body.sunny::before {
+    background:
+        radial-gradient(
+            circle at 85% 12%,
+            rgba(255, 220, 90, 0.65),
+            rgba(255, 220, 90, 0.15) 15%,
+            transparent 35%
+        );
+
+    animation: sunGlow 4s ease-in-out infinite alternate;
+}
+
+@keyframes sunGlow {
+    from {
+        opacity: 0.5;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* =================================
+   CLOUDY WEATHER
+================================= */
+
+body.cloudy::before {
+    background:
+        radial-gradient(
+            ellipse at 15% 20%,
+            rgba(255, 255, 255, 0.35),
+            transparent 30%
+        ),
+        radial-gradient(
+            ellipse at 80% 30%,
+            rgba(255, 255, 255, 0.3),
+            transparent 35%
+        );
+
+    animation: movingClouds 12s ease-in-out infinite alternate;
+}
+
+@keyframes movingClouds {
+    from {
+        transform: translateX(-25px);
+    }
+
+    to {
+        transform: translateX(25px);
+    }
+}
+
+/* =================================
+   RAINY WEATHER
+================================= */
+
+body.rainy::before {
+    background-image:
+        linear-gradient(
+            170deg,
+            transparent 45%,
+            rgba(255, 255, 255, 0.35) 48%,
+            transparent 51%
+        );
+
+    background-size: 18px 35px;
+
+    animation: rainFall 0.45s linear infinite;
+}
+
+@keyframes rainFall {
+    from {
+        background-position: 0 0;
+    }
+
+    to {
+        background-position: -10px 35px;
+    }
+}
+
+/* Rainy weather soft overlay */
+
+body.rainy::after {
+    background:
+        linear-gradient(
+            rgba(30, 50, 75, 0.08),
+            rgba(30, 50, 75, 0.02)
+        );
+}
+
+/* =================================
+   REDUCE MOTION FOR ACCESSIBILITY
+================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    body::before,
+    body::after {
+        animation: none !important;
+    }
+}
+
+/* =================================
+   THUNDERSTORM ANIMATION
+================================= */
+
+body.thunderstorm {
+    background: linear-gradient(
+        135deg,
+        #202b40,
+        #475569,
+        #1e293b
+    );
+}
+
+body.thunderstorm::before {
+    background: rgba(255, 255, 255, 0);
+    animation: lightningFlash 5s infinite;
+}
+
+@keyframes lightningFlash {
+    0%, 80%, 100% {
+        background: rgba(255,255,255,0);
+    }
+
+    82% {
+        background: rgba(255,255,255,0.45);
+    }
+
+    84% {
+        background: rgba(255,255,255,0.05);
+    }
+
+    86% {
+        background: rgba(255,255,255,0.3);
+    }
+}
+
+
+/* =================================
+   SNOWFALL ANIMATION
+================================= */
+
+body.snowy {
+    background: linear-gradient(
+        135deg,
+        #dbeafe,
+        #94a3b8,
+        #e2e8f0
+    );
+}
+
+body.snowy::before {
+    background-image:
+        radial-gradient(circle, white 3px, transparent 4px),
+        radial-gradient(circle, white 2px, transparent 3px),
+        radial-gradient(circle, white 4px, transparent 5px);
+
+    background-size: 100px 100px, 150px 150px, 200px 200px;
+
+    animation: snowfall 8s linear infinite;
+}
+
+@keyframes snowfall {
+    from {
+        background-position: 0 -100px, 50px -150px, 100px -200px;
+    }
+
+    to {
+        background-position: 50px 900px, 100px 850px, 150px 800px;
+    }
+}
+
+
+/* =================================
+   FOG ANIMATION
+================================= */
+
+body.foggy {
+    background: linear-gradient(
+        135deg,
+        #64748b,
+        #cbd5e1,
+        #94a3b8
+    );
+}
+
+body.foggy::before {
+    background:
+        linear-gradient(
+            90deg,
+            transparent,
+            rgba(255,255,255,0.45),
+            transparent
+        );
+
+    background-size: 200% 100%;
+
+    animation: fogMovement 8s ease-in-out infinite alternate;
+}
+
+@keyframes fogMovement {
+    from {
+        background-position: 0% 0;
+        opacity: 0.4;
+    }
+
+    to {
+        background-position: 100% 0;
+        opacity: 0.9;
+    }
+}
+
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    body.thunderstorm::before,
+    body.snowy::before,
+    body.foggy::before {
+        animation: none !important;
+    }
+}
