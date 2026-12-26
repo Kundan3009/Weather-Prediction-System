@@ -11,13 +11,42 @@
           href="{{ url_for('static', filename='style.css') }}">
 </head>
 
-<body class="{% if weather %}{% if 'Thunderstorm' in weather.condition %}thunderstorm{% elif 'Snow' in weather.condition %}snowy{% elif 'Fog' in weather.condition %}foggy{% elif 'Rain' in weather.condition or 'Drizzle' in weather.condition or 'Rain Showers' in weather.condition %}rainy{% elif 'Clear' in weather.condition or 'Sunny' in weather.condition %}sunny{% else %}cloudy{% endif %}{% else %}default{% endif %}">
+{% set condition = weather.condition|lower if weather else '' %}
+
+<body class="{% if weather %}{% set condition = weather.condition|lower %}{% if 'thunder' in condition %}thunderstorm{% elif 'snow' in condition or 'sleet' in condition %}snowy{% elif 'fog' in condition or 'mist' in condition %}foggy{% elif 'rain' in condition or 'drizzle' in condition or 'shower' in condition %}rainy{% elif 'clear' in condition or 'sunny' in condition %}sunny{% else %}cloudy{% endif %}{% else %}default{% endif %}">
+
+<!-- CURRENT WEATHER ANIMATION -->
+
+<div class="weather-animation" aria-hidden="true">
+
+    {% if weather and ('rain' in condition or 'drizzle' in condition or 'thunderstorm' in condition) %}
+
+        {% for i in range(60) %}
+            <span class="raindrop"
+                  style="--position: {{ (i * 37) % 100 }}; --delay: -{{ (i * 13) % 100 / 100 }}s;">
+            </span>
+        {% endfor %}
+
+    {% elif weather and ('snow' in condition or 'sleet' in condition or 'blizzard' in condition) %}
+
+        {% for i in range(40) %}
+            <span class="snowflake"
+                  style="--position: {{ (i * 37) % 100 }}; --delay: -{{ (i * 17) % 60 / 10 }}s;">
+                ❄
+            </span>
+        {% endfor %}
+
+    {% endif %}
+
+</div>
 
 <div class="container">
 
     <h1>Weather Prediction System</h1>
 
     <p class="subtitle">Live Weather Monitoring Dashboard</p>
+
+    <!-- CITY SEARCH -->
 
     <h2>Search City</h2>
 
@@ -64,11 +93,11 @@
 
     {% if weather %}
 
+    <!-- CURRENT WEATHER -->
+
     <h2>
         Current Weather in {{ weather.city }}, {{ weather.country }}
     </h2>
-
-    <!-- Current Weather Icon -->
 
     <div class="current-condition">
 
@@ -86,7 +115,7 @@
 
     </div>
 
-    <!-- Weather Dashboard -->
+    <!-- WEATHER DASHBOARD -->
 
     <div class="dashboard">
 
@@ -122,7 +151,7 @@
 
     </div>
 
-    <!-- 5-Day Weather Forecast -->
+    <!-- 5-DAY WEATHER FORECAST -->
 
     <h2>5-Day Weather Forecast</h2>
 
@@ -130,7 +159,14 @@
 
         {% for day in weather.forecast %}
 
-        <div class="forecast-card">
+        {% set day_condition = day.condition|lower %}
+
+        <div class="forecast-card
+            {% if 'snow' in day_condition or 'sleet' in day_condition or 'blizzard' in day_condition %}
+                forecast-snow
+            {% elif 'rain' in day_condition or 'drizzle' in day_condition or 'showers' in day_condition %}
+                forecast-rain
+            {% endif %}">
 
             <h3>{{ day.date }}</h3>
 
@@ -160,7 +196,7 @@
 
     </div>
 
-    <!-- Temperature Graph -->
+    <!-- TEMPERATURE GRAPH -->
 
     <h2>5-Day Temperature Graph</h2>
 
@@ -178,7 +214,7 @@
 
     <hr>
 
-    <!-- ML Temperature Prediction -->
+    <!-- ML TEMPERATURE PREDICTION -->
 
     <h2>ML Temperature Prediction</h2>
 
