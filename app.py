@@ -19,6 +19,43 @@ app = Flask(__name__)
 # Load ML model
 model = joblib.load("models/weather_model.pkl")
 
+# Weather cache: 10 minutes
+weather_cache = {}
+CACHE_DURATION = 600
+
+
+def get_cached_weather(city, country_code=None):
+
+    cache_key = (
+        city.strip().lower(),
+        (country_code or "").strip().upper()
+    )
+
+    current_time = time.monotonic()
+
+    # Return cached data if available
+    if cache_key in weather_cache:
+
+        cached_data, saved_time = weather_cache[cache_key]
+
+        if current_time - saved_time < CACHE_DURATION:
+            print("Weather Cache: Using saved data")
+            return cached_data
+
+    # Fetch fresh weather
+    print("Weather Cache: Fetching fresh data")
+
+    weather_data = get_weather(city, country_code)
+
+    if weather_data is not None:
+
+        weather_cache[cache_key] = (
+            weather_data,
+            current_time
+        )
+
+    return weather_data
+
 
 # Generate 5-day temperature graph
 def create_temperature_graph(forecast):
@@ -81,9 +118,17 @@ def weather():
         "country_code", ""
     ).strip()
 
+    if not city:
+
+        return render_template(
+            "index.html",
+            error="Please enter a city name.",
+            selected_country=country_code
+        )
+
     try:
 
-        weather_data = get_weather(
+        weather_data = get_cached_weather(
             city,
             country_code if country_code else None
         )
@@ -96,7 +141,6 @@ def weather():
                 selected_country=country_code
             )
 
-        # Generate temperature graph
         create_temperature_graph(
             weather_data["forecast"]
         )
@@ -108,13 +152,36 @@ def weather():
             selected_country=country_code
         )
 
+    except requests.HTTPError as e:
+
+        print("Weather HTTP Error:", e)
+
+        if e.response is not None and e.response.status_code == 429:
+
+            error_message = (
+                "Weather service is temporarily busy. "
+                "Please try again later."
+            )
+
+        else:
+
+            error_message = (
+                "Weather service is unavailable. Please try again later."
+            )
+
+        return render_template(
+            "index.html",
+            error=error_message,
+            selected_country=country_code
+        )
+
     except requests.RequestException as e:
 
         print("Weather API Error:", e)
 
         return render_template(
             "index.html",
-            error="Unable to fetch weather. Please try again.",
+            error="Unable to connect to weather service.",
             selected_country=country_code
         )
 
@@ -136,9 +203,7 @@ def predict():
     try:
 
         humidity = float(request.form["humidity"])
-
         wind_speed = float(request.form["wind_speed"])
-
         pressure = float(request.form["pressure"])
 
         input_data = pd.DataFrame(
