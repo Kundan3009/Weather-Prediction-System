@@ -26,3 +26,4 @@ tzdata==2026.6
 Werkzeug==3.1.9
 requests
 gunicorn
+python-dotenv

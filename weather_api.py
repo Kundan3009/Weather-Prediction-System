@@ -1,17 +1,22 @@
 
+import os
 import requests
+from dotenv import load_dotenv
+
+load_dotenv()
+
+API_KEY = os.getenv("WEATHER_API_KEY")
 
 
 def get_weather(city, country_code=None):
 
-    city = city.strip().lower().rstrip(" .")
+    city = city.strip()
 
     if not city:
         return None
 
-    # Convert country code to uppercase
-    if country_code:
-        country_code = country_code.strip().upper()
+    if not API_KEY:
+        raise ValueError("Weather API key not found in .env file.")
 
     # Handle Indian city spelling variations
     city_names = {
@@ -20,204 +25,110 @@ def get_weather(city, country_code=None):
         "bengaluru": "Bengaluru"
     }
 
-    # Apply Indian spelling correction only for India
+    if country_code:
+        country_code = country_code.strip().upper()
+
     if country_code == "IN" or country_code is None:
-        city = city_names.get(city, city)
+        city = city_names.get(city.lower(), city)
 
-    # Worldwide city search
-    geo_url = "https://geocoding-api.open-meteo.com/v1/search"
-
-    geo_params = {
-        "name": city,
-        "count": 10,
-        "language": "en",
-        "format": "json"
-    }
+    # Prepare location query
+    query = city
 
     if country_code:
-        geo_params["countryCode"] = country_code
+        query = f"{city},{country_code}"
 
-    geo_response = requests.get(
-        geo_url,
-        params=geo_params,
-        timeout=15
-    )
-
-    geo_response.raise_for_status()
-
-    geo_data = geo_response.json()
-    results = geo_data.get("results", [])
-
-    if not results:
-        return None
-
-    # Select matching city
-    place = results[0]
-
-    latitude = place["latitude"]
-    longitude = place["longitude"]
-
-    # Get current weather and 5-day forecast
-    weather_url = "https://api.open-meteo.com/v1/forecast"
+    # WeatherAPI forecast endpoint
+    weather_url = "https://api.weatherapi.com/v1/forecast.json"
 
     weather_params = {
-        "latitude": latitude,
-        "longitude": longitude,
-
-        "current": (
-            "temperature_2m,"
-            "relative_humidity_2m,"
-            "wind_speed_10m,"
-            "surface_pressure,"
-            "weather_code"
-        ),
-
-        "daily": (
-            "temperature_2m_max,"
-            "temperature_2m_min,"
-            "weather_code,"
-            "sunrise,"
-            "sunset"
-        ),
-
-        "forecast_days": 5,
-        "timezone": "auto"
+        "key": API_KEY,
+        "q": query,
+        "days": 5,
+        "aqi": "no",
+        "alerts": "no"
     }
 
-    weather_response = requests.get(
+    response = requests.get(
         weather_url,
         params=weather_params,
-        timeout=15
+        timeout=20
     )
 
-    weather_response.raise_for_status()
+    response.raise_for_status()
 
-    weather_data = weather_response.json()
+    data = response.json()
 
-    current = weather_data["current"]
-    daily = weather_data["daily"]
+    location = data["location"]
+    current = data["current"]
+    forecast_data = data["forecast"]["forecastday"]
 
-    # Weather descriptions
-    def get_weather_description(code):
+    # Current weather condition
+    condition = current["condition"]["text"]
 
-        if code == 0:
-            return "Clear Sky"
+    icon = current["condition"]["icon"]
 
-        elif code in [1, 2, 3]:
-            return "Partly Cloudy"
-
-        elif code in [45, 48]:
-            return "Foggy"
-
-        elif code in [51, 53, 55, 56, 57]:
-            return "Drizzle"
-
-        elif code in [61, 63, 65, 66, 67]:
-            return "Rain"
-
-        elif code in [71, 73, 75, 77]:
-            return "Snow"
-
-        elif code in [80, 81, 82]:
-            return "Rain Showers"
-
-        elif code in [85, 86]:
-            return "Snow Showers"
-
-        elif code in [95, 96, 99]:
-            return "Thunderstorm"
-
-        else:
-            return "Unknown"
-
-    # Weather icons
-    def get_weather_icon(code):
-
-        if code == 0:
-            return "☀️"
-
-        elif code in [1, 2, 3]:
-            return "⛅"
-
-        elif code in [45, 48]:
-            return "🌫️"
-
-        elif code in [51, 53, 55, 56, 57]:
-            return "🌦️"
-
-        elif code in [61, 63, 65, 66, 67]:
-            return "🌧️"
-
-        elif code in [71, 73, 75, 77]:
-            return "❄️"
-
-        elif code in [80, 81, 82]:
-            return "🌦️"
-
-        elif code in [85, 86]:
-            return "🌨️"
-
-        elif code in [95, 96, 99]:
-            return "⛈️"
-
-        else:
-            return "🌤️"
+    if icon.startswith("//"):
+        icon = "https:" + icon
 
     # Prepare 5-day forecast
     forecast = []
 
-    for i in range(len(daily["time"])):
+    for day in forecast_data:
 
-        code = daily["weather_code"][i]
+        day_condition = day["day"]["condition"]
+
+        day_icon = day_condition["icon"]
+
+        if day_icon.startswith("//"):
+            day_icon = "https:" + day_icon
 
         forecast.append({
 
-            "date": daily["time"][i],
+            "date": day["date"],
 
-            "max_temp": daily["temperature_2m_max"][i],
+            "max_temp": day["day"]["maxtemp_c"],
 
-            "min_temp": daily["temperature_2m_min"][i],
+            "min_temp": day["day"]["mintemp_c"],
 
-            "condition": get_weather_description(code),
+            "condition": day_condition["text"],
 
-            "icon": get_weather_icon(code)
+            "icon": day_icon
 
         })
 
-    # Current weather code
-    current_code = current["weather_code"]
+    # Sunrise and sunset
+    astro = forecast_data[0]["astro"]
 
-    # Return weather information
     return {
 
-        "city": place["name"],
+        "city": location["name"],
 
-        "country": place.get("country", "Unknown"),
+        "country": location["country"],
 
-        "country_code": place.get("country_code", ""),
+        "country_code": country_code or "",
 
-        "temperature": current["temperature_2m"],
+        "temperature": current["temp_c"],
 
-        "humidity": current["relative_humidity_2m"],
+        "humidity": current["humidity"],
 
-        "wind_speed": current["wind_speed_10m"],
+        "wind_speed": current["wind_kph"],
 
-        "pressure": current["surface_pressure"],
+        "pressure": current["pressure_mb"],
 
-        "condition": get_weather_description(current_code),
+        "condition": condition,
 
-        "icon": get_weather_icon(current_code),
+        "icon": icon,
 
-        "sunrise": daily["sunrise"][0],
+        "sunrise": astro["sunrise"],
 
-        "sunset": daily["sunset"][0],
+        "sunset": astro["sunset"],
 
         "forecast": forecast
 
     }
 
 
-# Test the Weather API
+# Test WeatherAPI
 if __name__ == "__main__":
 
     result = get_weather("Tokyo", "JP")
@@ -227,25 +138,13 @@ if __name__ == "__main__":
         print("\nCURRENT WEATHER")
 
         print("City:", result["city"])
-
         print("Country:", result["country"])
-
-        print("Country Code:", result["country_code"])
-
         print("Temperature:", result["temperature"], "°C")
-
         print("Condition:", result["condition"])
-
-        print("Weather Icon:", result["icon"])
-
         print("Humidity:", result["humidity"], "%")
-
         print("Wind Speed:", result["wind_speed"], "km/h")
-
         print("Pressure:", result["pressure"], "hPa")
-
         print("Sunrise:", result["sunrise"])
-
         print("Sunset:", result["sunset"])
 
         print("\n5-DAY WEATHER FORECAST")
@@ -253,13 +152,8 @@ if __name__ == "__main__":
         for day in result["forecast"]:
 
             print("\nDate:", day["date"])
-
-            print("Icon:", day["icon"])
-
             print("Condition:", day["condition"])
-
             print("Maximum:", day["max_temp"], "°C")
-
             print("Minimum:", day["min_temp"], "°C")
 
     else:

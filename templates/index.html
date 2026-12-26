@@ -5,25 +5,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Weather Prediction System</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
 </head>
 
-
-<body class="{% if weather %}{% if 'Thunderstorm' in weather.condition %}thunderstorm{% elif 'Snow' in weather.condition %}snowy{% elif 'Fog' in weather.condition %}foggy{% elif 'Rain' in weather.condition or 'Drizzle' in weather.condition or 'Rain Showers' in weather.condition %}rainy{% elif 'Clear' in weather.condition %}sunny{% else %}cloudy{% endif %}{% else %}default{% endif %}">
+<body class="{% if weather %}{% if 'Thunderstorm' in weather.condition %}thunderstorm{% elif 'Snow' in weather.condition %}snowy{% elif 'Fog' in weather.condition %}foggy{% elif 'Rain' in weather.condition or 'Drizzle' in weather.condition or 'Rain Showers' in weather.condition %}rainy{% elif 'Clear' in weather.condition or 'Sunny' in weather.condition %}sunny{% else %}cloudy{% endif %}{% else %}default{% endif %}">
 
 <div class="container">
 
     <h1>Weather Prediction System</h1>
 
-    <p class="subtitle">
-        Live Weather Monitoring Dashboard
-    </p>
-
-    <!-- City and Country Search -->
+    <p class="subtitle">Live Weather Monitoring Dashboard</p>
 
     <h2>Search City</h2>
 
@@ -38,116 +32,52 @@
 
         <select name="country_code">
 
-            <option value=""
-                {% if not selected_country %}selected{% endif %}>
+            <option value="" {% if not selected_country %}selected{% endif %}>
                 All Countries / Auto Detect
             </option>
 
-            <option value="IN"
-                {% if selected_country == "IN" %}selected{% endif %}>
-                India
-            </option>
-
-            <option value="US"
-                {% if selected_country == "US" %}selected{% endif %}>
-                United States
-            </option>
-
-            <option value="GB"
-                {% if selected_country == "GB" %}selected{% endif %}>
-                United Kingdom
-            </option>
-
-            <option value="JP"
-                {% if selected_country == "JP" %}selected{% endif %}>
-                Japan
-            </option>
-
-            <option value="AE"
-                {% if selected_country == "AE" %}selected{% endif %}>
-                United Arab Emirates
-            </option>
-
-            <option value="FR"
-                {% if selected_country == "FR" %}selected{% endif %}>
-                France
-            </option>
-
-            <option value="DE"
-                {% if selected_country == "DE" %}selected{% endif %}>
-                Germany
-            </option>
-
-            <option value="CA"
-                {% if selected_country == "CA" %}selected{% endif %}>
-                Canada
-            </option>
-
-            <option value="AU"
-                {% if selected_country == "AU" %}selected{% endif %}>
-                Australia
-            </option>
-
-            <option value="SG"
-                {% if selected_country == "SG" %}selected{% endif %}>
-                Singapore
-            </option>
-
-            <option value="IT"
-                {% if selected_country == "IT" %}selected{% endif %}>
-                Italy
-            </option>
-
-            <option value="ES"
-                {% if selected_country == "ES" %}selected{% endif %}>
-                Spain
-            </option>
-
-            <option value="BR"
-                {% if selected_country == "BR" %}selected{% endif %}>
-                Brazil
-            </option>
-
-            <option value="CN"
-                {% if selected_country == "CN" %}selected{% endif %}>
-                China
-            </option>
-
-            <option value="KR"
-                {% if selected_country == "KR" %}selected{% endif %}>
-                South Korea
-            </option>
+            <option value="IN" {% if selected_country == "IN" %}selected{% endif %}>India</option>
+            <option value="US" {% if selected_country == "US" %}selected{% endif %}>United States</option>
+            <option value="GB" {% if selected_country == "GB" %}selected{% endif %}>United Kingdom</option>
+            <option value="JP" {% if selected_country == "JP" %}selected{% endif %}>Japan</option>
+            <option value="AE" {% if selected_country == "AE" %}selected{% endif %}>United Arab Emirates</option>
+            <option value="FR" {% if selected_country == "FR" %}selected{% endif %}>France</option>
+            <option value="DE" {% if selected_country == "DE" %}selected{% endif %}>Germany</option>
+            <option value="CA" {% if selected_country == "CA" %}selected{% endif %}>Canada</option>
+            <option value="AU" {% if selected_country == "AU" %}selected{% endif %}>Australia</option>
+            <option value="SG" {% if selected_country == "SG" %}selected{% endif %}>Singapore</option>
+            <option value="IT" {% if selected_country == "IT" %}selected{% endif %}>Italy</option>
+            <option value="ES" {% if selected_country == "ES" %}selected{% endif %}>Spain</option>
+            <option value="BR" {% if selected_country == "BR" %}selected{% endif %}>Brazil</option>
+            <option value="CN" {% if selected_country == "CN" %}selected{% endif %}>China</option>
+            <option value="KR" {% if selected_country == "KR" %}selected{% endif %}>South Korea</option>
 
         </select>
 
-        <button type="submit">
-            Get Weather
-        </button>
+        <button type="submit">Get Weather</button>
 
     </form>
 
-
-    <!-- Error Message -->
-
     {% if error %}
-
         <p class="error">{{ error }}</p>
-
     {% endif %}
 
-
     {% if weather %}
-
-    <!-- Current Weather -->
 
     <h2>
         Current Weather in {{ weather.city }}, {{ weather.country }}
     </h2>
 
+    <!-- Current Weather Icon -->
+
     <div class="current-condition">
 
         <div class="current-icon">
-            {{ weather.icon }}
+            <img
+                src="{{ weather.icon }}"
+                alt="{{ weather.condition }}"
+                class="weather-icon"
+            >
         </div>
 
         <h3>{{ weather.condition }}</h3>
@@ -155,7 +85,6 @@
         <p>Current Weather Condition</p>
 
     </div>
-
 
     <!-- Weather Dashboard -->
 
@@ -183,16 +112,15 @@
 
         <div class="card">
             <h3>🌅 Sunrise</h3>
-            <p>{{ weather.sunrise[11:16] }}</p>
+            <p>{{ weather.sunrise }}</p>
         </div>
 
         <div class="card">
             <h3>🌇 Sunset</h3>
-            <p>{{ weather.sunset[11:16] }}</p>
+            <p>{{ weather.sunset }}</p>
         </div>
 
     </div>
-
 
     <!-- 5-Day Weather Forecast -->
 
@@ -207,12 +135,14 @@
             <h3>{{ day.date }}</h3>
 
             <div class="forecast-icon">
-                {{ day.icon }}
+                <img
+                    src="{{ day.icon }}"
+                    alt="{{ day.condition }}"
+                    class="forecast-weather-icon"
+                >
             </div>
 
-            <p class="condition">
-                {{ day.condition }}
-            </p>
+            <p class="condition">{{ day.condition }}</p>
 
             <p>
                 <strong>Max:</strong>
@@ -230,7 +160,6 @@
 
     </div>
 
-
     <!-- Temperature Graph -->
 
     <h2>5-Day Temperature Graph</h2>
@@ -247,9 +176,7 @@
 
     {% endif %}
 
-
     <hr>
-
 
     <!-- ML Temperature Prediction -->
 
@@ -281,14 +208,9 @@
             required
         >
 
-        <button type="submit">
-            Predict Temperature
-        </button>
+        <button type="submit">Predict Temperature</button>
 
     </form>
-
-
-    <!-- Footer -->
 
     <footer class="result-footer">
         Weather Prediction System | BCA Data Science Project
